@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Infra Dashboard</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#f4f6f9;}
+
+.header{background:#2f3640;color:white;padding:15px;font-size:20px;}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+th{background:#ecf0f1;}
+
+.running{color:green;font-weight:bold;}
+.stopped{color:red;font-weight:bold;}
+
+tr:hover{background:#f2f2f2;cursor:pointer;}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">Infrastructure Monitoring Dashboard</div>
+<div style="padding:10px">
+    <a href="/report" target="_blank">
+        <button>View Report</button>
+    </a>
+
+    <a href="excel-report">
+        <button>Download Excel</button>
+    </a>
+
+    <a href="/pdf-report">
+        <button>Download PDF</button>
+    </a>
+</div>
+
+<!-- âœ… TABLE -->
+<table>
+
+<thead>
+<tr>
+
+<th>Server</th>
+<th>VM Name</th>
+<th>Status</th>
+<th>CPU Cores</th>
+<th>CPU %</th>
+<th>RAM Used (MB)</th>
+<th>RAM Total (MB)</th>
+<th>RAM %</th>
+<th>Disk Used (GB)</th>
+<th>Disk Total (GB)</th>
+
+</tr>
+</thead>
+
+
+<tbody id="data"></tbody>
+
+</table>
+
+<script>
+
+// âœ… LOAD DATA
+function load(){
+
+fetch("/dashboard")
+.then(res=>res.json())
+.then(d=>{
+
+if(d.error){
+ console.log(d.error);
+ return;
+}
+
+let html="";
+
+for(let node in d.servers){
+
+d.servers[node].vms.forEach(vm=>{
+
+let cls = vm.status==="running"?"running":"stopped";
+
+let cpu = vm.cpu ? (vm.cpu*100).toFixed(2) : 0;
+
+let ramUsed = (vm.mem/1024/1024).toFixed(1);
+let ramTotal = (vm.maxmem/1024/1024).toFixed(1);
+let ramPerc = ((vm.mem/vm.maxmem)*100).toFixed(1);
+
+let diskUsed = (vm.disk/1024/1024/1024).toFixed(1);
+let diskTotal = (vm.maxdisk/1024/1024/1024).toFixed(1);
+
+html += `
+
+<tr onclick="showVM('${node}','${vm.vmid}')">
+
+<td>${node}</td>
+<td>${vm.name}</td>
+<td class="${cls}">${vm.status}</td>
+<td>${vm.cpus || '-'}</td>
+<td>${cpu}%</td>
+<td>${ramUsed}</td>
+<td>${ramTotal}</td>
+<td>${ramPerc}%</td>
+<td>${diskUsed}</td>
+<td>${diskTotal}</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+document.getElementById("data").innerHTML = html;
+
+});
+
+}
+
+
+//CLICK VM DETAILS
+function showVM(node,vmid){
+
+fetch(`/vm/${node}/${vmid}`)
+.then(res=>res.json())
+.then(d=>{
+
+let s=d.s;
+let c=d.c;
+
+alert(`
+VM: ${c.name}
+
+Status: ${s.status}
+CPU: ${(s.cpu*100).toFixed(2)}%
+
+Memory: ${(s.mem/1024/1024).toFixed(1)} MB
+Disk: ${(s.disk/1024/1024/1024).toFixed(1)} GB
+
+Cores: ${c.cores}
+OS: ${c.ostype}
+Network: ${c.net0}
+`);
+});
+}
+
+//AUTO REFRESH
+setInterval(load,30000);
+
+load();
+
+</script>
+
+</body>
+</html>
