@@ -1,11 +1,11 @@
-Infrastructure Monitoring Dashboard
+**Infrastructure Monitoring Dashboard**
 A centralized infrastructure monitoring dashboard developed using Flask and the Proxmox REST API to provide real-time visibility into virtual machines across multiple Proxmox nodes.
 
-Project Overview
+**Project Overview**
 This solution was developed to eliminate the manual effort of checking VM status across multiple Proxmox nodes.
 The dashboard aggregates infrastructure information into a single interface, providing operational visibility and resource utilization insights. The application is containerized using Docker, enabling consistent deployment across environments.
 
-Key Features
+**Key Features**
 ✅ Multi-node Proxmox integration
 ✅ Real-time VM monitoring
 ✅ Running/Stopped VM tracking
@@ -50,7 +50,7 @@ Key Features
 4.Access: 
 - http://localhost:8080
 
-**Author**
+**Author:**
 Pranjali Jagtap
 DevOps Engineer
 Skills: Linux | Docker | Kubernetes | Proxmox | Flask | Python | Git | Jenkins | ArgoCD
