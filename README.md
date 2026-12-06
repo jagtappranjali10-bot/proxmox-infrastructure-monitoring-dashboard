@@ -43,8 +43,10 @@ The dashboard aggregates infrastructure information into a single interface, pro
   
 **2.Start Container:**   
 - docker run -d -p 8080:8080 --name proxmox-dashboard proxmox-dashboard  
+
 **3.Verify:**
 - docker ps  
+
 **4.Access:**
 - http://localhost:8080  
 
